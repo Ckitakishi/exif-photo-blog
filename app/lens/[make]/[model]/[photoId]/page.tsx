@@ -1,5 +1,6 @@
 import {
   RELATED_GRID_PHOTOS_TO_SHOW,
+  generatePhotoCanonicalMetadata,
   descriptionForPhoto,
   titleForPhoto,
 } from '@/photo';
@@ -54,6 +55,7 @@ export async function generateMetadata({
   });
 
   return {
+    ...generatePhotoCanonicalMetadata(photo),
     title,
     description: descriptionHtml,
     openGraph: {

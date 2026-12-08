@@ -111,6 +111,7 @@ import { isOmSystemCamera }
 import { isOmRecipeData, parseRecipeData } from '@/recipe/serialization';
 import { createRecipeHashKey } from '@/recipe/server';
 import { parameterize } from '@/utility/string';
+import { preparePhotosForDisplay } from './display';
 
 // Private actions
 
@@ -869,7 +870,7 @@ export const getPhotosAction = async (
   } else {
     return areOptionsSensitive(options)
       ? runAuthenticatedAdminServerAction(() => getPhotos(options))
-      : getPhotos(options);
+      : getPhotos(options).then(preparePhotosForDisplay);
   }
 };
 

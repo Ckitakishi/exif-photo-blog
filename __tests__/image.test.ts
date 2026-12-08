@@ -8,6 +8,32 @@ jest.mock('../src/platforms/storage', () => ({
 }));
 
 import { fetchUrlWithByteLimit } from '@/utility/fetch';
+import { preparePhotoForDisplay } from '@/photo/display';
+import type { Photo } from '@/photo';
+import sharp from 'sharp';
+
+it('compacts display blurs without changing the stored photo', async () => {
+  const bytes = await sharp({ create: {
+    width: 200, height: 100, channels: 3, background: '#886644',
+  } }).jpeg().toBuffer();
+  const photo = { id: 'public01', url: '/photo.jpg',
+    blurData: `data:image/jpeg;base64,${bytes.toString('base64')}` } as Photo;
+  const display = await preparePhotoForDisplay(photo);
+  const metadata = await sharp(Buffer.from(
+    display.blurData!.split(',')[1], 'base64',
+  )).metadata();
+  expect([metadata.width, metadata.height]).toEqual([10, 5]);
+  expect(display.blurData!.length).toBeLessThan(photo.blurData!.length);
+  expect(photo.blurData).toMatch(/^data:image\/jpeg/);
+  expect(display.url).toBe(photo.url);
+});
+
+it('falls back for missing or invalid blur data', async () => {
+  for (const blurData of [undefined, 'data:image/jpeg;base64,invalid']) {
+    expect((await preparePhotoForDisplay({ blurData } as Photo)).blurData)
+      .toBeUndefined();
+  }
+});
 
 const MAX_BYTES = 1_000;
 

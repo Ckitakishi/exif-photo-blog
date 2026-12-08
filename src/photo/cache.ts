@@ -38,6 +38,7 @@ import {
   PREFIX_ALBUM,
 } from '@/app/path';
 import { createLensKey } from '@/lens';
+import { preparePhotoForDisplay, preparePhotosForDisplay } from './display';
 import {
   KEY_PHOTOS,
   KEY_PHOTO,
@@ -134,17 +135,31 @@ export const revalidatePhoto = (photoId: string) => {
 
 // Cache
 
+// Cache compact display copies; raw query/no-store paths retain editable data.
+const getDisplayPhotos = (...args: Parameters<typeof getPhotos>) =>
+  getPhotos(...args).then(preparePhotosForDisplay);
+
+const getDisplayPhotosNearId = async (
+  ...args: Parameters<typeof getPhotosNearId>
+) => {
+  const result = await getPhotosNearId(...args);
+  return { ...result, photos: await preparePhotosForDisplay(result.photos) };
+};
+
+const getDisplayPhoto = (...args: Parameters<typeof getPhoto>) =>
+  getPhoto(...args).then(photo => photo && preparePhotoForDisplay(photo));
+
 export const getPhotosCached = (
   ...args: Parameters<typeof getPhotos>
 ) => unstable_cache(
-  getPhotos,
+  getDisplayPhotos,
   [KEY_PHOTOS, ...getPhotosCacheKeys(...args)],
 )(...args).then(parseCachedPhotosDates);
 
 export const getPhotosNearIdCached = (
   ...args: Parameters<typeof getPhotosNearId>
 ) => unstable_cache(
-  getPhotosNearId,
+  getDisplayPhotosNearId,
   [KEY_PHOTOS, ...getPhotosCacheKeys(args[1])],
 )(...args).then(({ photos, indexNumber }) => {
   const [photoId, { limit }] = args;
@@ -176,7 +191,7 @@ export const getPhotosMostRecentUpdateCached =
 
 export const getPhotoCached = (...args: Parameters<typeof getPhoto>) =>
   unstable_cache(
-    getPhoto,
+    getDisplayPhoto,
     [KEY_PHOTOS, KEY_PHOTO],
   )(...args).then(photo => photo ? parseCachedPhotoDates(photo) : undefined);
 

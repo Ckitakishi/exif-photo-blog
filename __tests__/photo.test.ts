@@ -1,4 +1,6 @@
-import { descriptionForPhoto, Photo } from '@/photo';
+import {
+  descriptionForPhoto, generatePhotoCanonicalMetadata, Photo,
+} from '@/photo';
 import {
   convertFormDataToPhotoDbInsert,
   getTakenAtOffsetMsForForm,
@@ -17,6 +19,15 @@ const PHOTO_CAPTION: Partial<Photo> = {
   ...PHOTO_SEMANTIC,
   caption: 'Caption',
 };
+
+it('canonicalizes public photos and omits private photo URLs', () => {
+  const photo = { id: 'public01' } as Photo;
+  expect(generatePhotoCanonicalMetadata(photo)).toEqual({
+    alternates: { canonical: 'http://localhost:3000/p/public01' },
+  });
+  expect(generatePhotoCanonicalMetadata({ ...photo, hidden: true }))
+    .toEqual({});
+});
 
 describe('Should generate photo description', () => {
   it('with caption', () => {
