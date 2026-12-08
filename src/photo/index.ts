@@ -6,7 +6,7 @@ import {
   SHOW_LENSES,
   SHOW_RECIPES,
 } from '@/app/config';
-import { ABSOLUTE_PATH_HOME_IMAGE } from '@/app/path';
+import { ABSOLUTE_PATH_HOME_IMAGE, absolutePathForPhoto } from '@/app/path';
 import { cameraFromPhoto, formatCameraText } from '@/camera';
 import { formatDate, formatDateFromPostgresString } from '@/utility/date';
 import {
@@ -128,6 +128,11 @@ export interface Photo extends Omit<PhotoDb,
   colorData?: PhotoColorData
   updateStatus?: PhotoUpdateStatus
 }
+
+export const generatePhotoCanonicalMetadata = (photo: Photo): Metadata =>
+  photo.hidden ? {} : {
+    alternates: { canonical: absolutePathForPhoto({ photo }) },
+  };
 
 const formatPhotoExposureCompensation = (
   photo: Pick<PhotoExif, 'make' | 'exposureCompensation'>,

@@ -1,3 +1,4 @@
+import { preparePhotosForDisplay } from '@/photo/display';
 import { generateOgImageMetaForPhotos } from '@/photo';
 import PhotosEmptyState from '@/photo/PhotosEmptyState';
 import { Metadata } from 'next/types';
@@ -16,7 +17,7 @@ export const maxDuration = 60;
 
 const getPhotosCached = cache(() => getPhotos(feedQueryOptions({
   isGrid: GRID_HOMEPAGE_ENABLED,
-})));
+})).then(preparePhotosForDisplay));
 
 export async function generateMetadata(): Promise<Metadata> {
   const photos = await getPhotosCached()
