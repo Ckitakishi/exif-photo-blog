@@ -45,10 +45,12 @@ export default function AppStateProvider({
   children,
   areAdminDebugToolsEnabled,
   isAdminAiModelDebugEnabled,
+  hasRedisStorage,
 }: {
   children: ReactNode
   areAdminDebugToolsEnabled?: boolean
   isAdminAiModelDebugEnabled?: boolean
+  hasRedisStorage?: boolean
 }) {
   const router = useRouter();
 
@@ -134,12 +136,12 @@ export default function AppStateProvider({
     setUserEmailEager(getAuthEmailCookie());
     // Capture backup timezone on client
     setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    if (IS_PRODUCTION) { warmRedisAction(); }
+    if (IS_PRODUCTION && hasRedisStorage) { warmRedisAction(); }
     const timeout = setTimeout(() => {
       setHasLoadedWithAnimations(true);
     }, 1000);
     return () => clearTimeout(timeout);
-  }, []);
+  }, [hasRedisStorage]);
 
   const { unload, mutate } = useSWRConfig();
 
@@ -170,13 +172,24 @@ export default function AppStateProvider({
   const { data: categoriesWithCounts } = useSWR(
     SWR_KEYS.GET_COUNTS_FOR_CATEGORIES,
     getCountsForCategoriesCachedAction,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    },
   );
 
   const {
     data: auth,
     error: authError,
     isLoading: isCheckingAuth,
-  } = useSWR(SWR_KEYS.GET_AUTH, getAuthAction);
+  } = useSWR(
+    SWR_KEYS.GET_AUTH,
+    getAuthAction,
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+    },
+  );
   useEffect(() => {
     if (auth === null || authError) {
       // eslint-disable-next-line react-hooks/set-state-in-effect

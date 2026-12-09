@@ -4,6 +4,7 @@ import {
   ADMIN_AI_MODEL_DEBUG_ENABLED,
   ADMIN_DEBUG_TOOLS_ENABLED,
   DEFAULT_THEME,
+  HAS_REDIS_STORAGE,
 } from '@/app/config';
 import AppStateProvider from '@/app/AppStateProvider';
 import UploadStateProvider from '@/admin/upload/UploadStateProvider';
@@ -25,6 +26,7 @@ export default function StateProviders({
     <AppStateProvider
       areAdminDebugToolsEnabled={ADMIN_DEBUG_TOOLS_ENABLED}
       isAdminAiModelDebugEnabled={ADMIN_AI_MODEL_DEBUG_ENABLED}
+      hasRedisStorage={HAS_REDIS_STORAGE}
     >
       <UploadStateProvider>
         <AppTextProvider>
