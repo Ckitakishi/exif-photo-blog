@@ -291,6 +291,7 @@ export default function PhotoLarge({
           blurDataURL={photo.blurData}
           blurCompatibilityMode={doesPhotoNeedBlurCompatibility(photo)}
           loading={priority ? 'eager' : undefined}
+          fetchPriority={priority ? 'high' : undefined}
         />
       </ZoomControls>
       <div className={clsx(
