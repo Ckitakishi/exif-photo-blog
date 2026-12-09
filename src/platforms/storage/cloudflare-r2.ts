@@ -54,6 +54,22 @@ export const isUrlFromCloudflareR2 = (url?: string) => (
   url?.startsWith(CLOUDFLARE_R2_BASE_URL_PUBLIC)
 );
 
+const CACHE_CONTROL_IMMUTABLE = 'public, max-age=31536000, immutable';
+
+const contentTypeForFileName = (fileName: string) => {
+  switch (fileName.split('.').pop()?.toLowerCase()) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg';
+    case 'png':
+      return 'image/png';
+    case 'webp':
+      return 'image/webp';
+    case 'avif':
+      return 'image/avif';
+  }
+};
+
 export const cloudflareR2Put = async (
   file: Buffer,
   fileName: string,
@@ -62,6 +78,8 @@ export const cloudflareR2Put = async (
     Bucket: CLOUDFLARE_R2_BUCKET,
     Key: fileName,
     Body: file,
+    ContentType: contentTypeForFileName(fileName),
+    CacheControl: CACHE_CONTROL_IMMUTABLE,
   }))
     .then(() => urlForKey(fileName));
 
