@@ -76,6 +76,7 @@ const IMAGE_QUALITY =
 
 const nextConfig: NextConfig = {
   images: {
+    formats: ['image/avif', 'image/webp'],
     imageSizes: [100, 200],
     qualities: [75, IMAGE_QUALITY],
     remotePatterns,
