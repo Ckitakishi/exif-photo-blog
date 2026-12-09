@@ -5,8 +5,9 @@ import { ADMIN_SQL_DEBUG_ENABLED } from '@/app/config';
 import { createAlbumPhotoTable, createAlbumsTable } from '@/album/query';
 import { createLibraryTable } from '@/library/query';
 
+const MAX_MIGRATIONS_PER_QUERY = 10;
+
 // Safe wrapper intended for most queries with JIT migration/table creation
-// Catches up to 3 migrations in older installations
 export const safelyQuery = async <T>(
   callback: () => Promise<T>,
   queryLabel: string,
@@ -19,34 +20,26 @@ export const safelyQuery = async <T>(
   try {
     result = await callback();
   } catch (e: any) {
-    // Catch 1st migration
     let migration = migrationForError(e);
     if (migration) {
-      console.log(`Running Migration ${migration.label} ...`);
-      await migration.run();
-      try {
-        result = await callback();
-      } catch (e: any) {
-        // Catch 2nd migration
-        migration = migrationForError(e);
-        if (migration) {
-          console.log(`Running Migration ${migration.label} ...`);
-          await migration.run();
+      const appliedMigrations = new Set<string>();
+      while (true) {
+        console.log(`Running Migration ${migration.label} ...`);
+        appliedMigrations.add(migration.label);
+        await migration.run();
+        try {
           result = await callback();
-        } else {
-          try {
-            result = await callback();
-          } catch (e: any) {
-            // Catch 3rd migration
-            migration = migrationForError(e);
-            if (migration) {
-              console.log(`Running Migration ${migration.label} ...`);
-              await migration.run();
-              result = await callback();
-            } else {
-              throw e;
-            }
+          break;
+        } catch (retryError: any) {
+          const nextMigration = migrationForError(retryError);
+          if (
+            !nextMigration ||
+            appliedMigrations.has(nextMigration.label) ||
+            appliedMigrations.size >= MAX_MIGRATIONS_PER_QUERY
+          ) {
+            throw retryError;
           }
+          migration = nextMigration;
         }
       }
     } else if (/relation "photos" does not exist/i.test(e.message)) {
