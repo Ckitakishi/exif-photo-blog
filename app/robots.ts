@@ -20,6 +20,7 @@ const AI_TRAINING_CRAWLERS = [
   'Bytespider',
   'Amazonbot',
   'meta-externalagent',
+  'meta-webindexer',
   'FacebookBot',
   'cohere-ai',
   'Diffbot',
