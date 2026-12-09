@@ -24,6 +24,8 @@ const getPhotosNearIdCachedCached = cache((
     { recipe, limit: RELATED_GRID_PHOTOS_TO_SHOW + 2 },
   ));
 
+export const generateStaticParams = () => [];
+
 interface PhotoRecipeProps {
   params: Promise<{ photoId: string, recipe: string }>
 }

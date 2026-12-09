@@ -31,6 +31,8 @@ interface PhotoRecentsProps {
   params: Promise<{ photoId: string }>
 }
 
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({
   params,
 }: PhotoRecentsProps): Promise<Metadata> {

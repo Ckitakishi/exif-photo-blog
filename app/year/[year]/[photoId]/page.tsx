@@ -24,6 +24,8 @@ const getPhotosNearIdCachedCached = cache((photoId: string, year: string) =>
     { year, limit: RELATED_GRID_PHOTOS_TO_SHOW + 2 },
   ));
 
+export const generateStaticParams = () => [];
+
 interface PhotoYearProps {
   params: Promise<{ photoId: string, year: string }>
 }
