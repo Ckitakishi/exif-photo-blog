@@ -27,6 +27,8 @@ const getPhotosNearIdCachedCached = cache((
     { film, limit: RELATED_GRID_PHOTOS_TO_SHOW + 2 },
   ));
 
+export const generateStaticParams = () => [];
+
 interface PhotoFilmProps {
   params: Promise<{ photoId: string, film: string }>
 }

@@ -36,6 +36,8 @@ const getPhotosNearIdCachedCached = cache((
     },
   ));
 
+export const generateStaticParams = () => [];
+
 export async function generateMetadata({
   params,
 }: LensPhotoProps): Promise<Metadata> {

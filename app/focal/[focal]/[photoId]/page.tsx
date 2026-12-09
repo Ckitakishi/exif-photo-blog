@@ -22,6 +22,8 @@ const getPhotosNearIdCachedCached = cache((photoId: string, focal: number) =>
     { focal, limit: RELATED_GRID_PHOTOS_TO_SHOW + 2 },
   ));
 
+export const generateStaticParams = () => [];
+
 interface PhotoFocalLengthProps {
   params: Promise<{ photoId: string, focal: string }>
 }

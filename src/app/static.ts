@@ -37,7 +37,9 @@ export const staticallyGeneratePhotosIfConfigured = (type: StaticOutput) => (
     }
     return photoIds.map(photoId => ({ photoId }));
   }
-  : undefined;
+  : type === 'page'
+    ? async () => []
+    : undefined;
 
 export const staticallyGenerateCategoryIfConfigured = <T, K>(
   key: CategoryKey,
@@ -64,4 +66,6 @@ export const staticallyGenerateCategoryIfConfigured = <T, K>(
       }
       return formatData(data);
     }
-    : undefined;
+    : type === 'page'
+      ? async () => []
+      : undefined;
