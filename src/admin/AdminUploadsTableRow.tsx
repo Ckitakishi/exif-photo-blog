@@ -11,7 +11,7 @@ import { isElementEntirelyInViewport } from '@/utility/dom';
 import FieldsetWithStatus from '@/components/FieldsetWithStatus';
 import EditButton from './EditButton';
 import AddUploadButton from './AddUploadButton';
-import { getFileNamePartsFromStorageUrl } from '@/platforms/storage';
+import { getFileNamePartsFromStorageUrl } from '@/platforms/storage/url';
 import { useRouter } from 'next/navigation';
 import { useAppState } from '@/app/AppState';
 

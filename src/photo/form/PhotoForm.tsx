@@ -108,10 +108,8 @@ import {
   OPTIMIZED_FILE_SIZES,
 } from '../storage/optimized';
 import { TiWarningOutline } from 'react-icons/ti';
-import {
-  getFileNamePartsFromStorageUrl,
-  StorageListResponse,
-} from '@/platforms/storage';
+import { getFileNamePartsFromStorageUrl } from '@/platforms/storage/url';
+import type { StorageListResponse } from '@/platforms/storage';
 import SmallDisclosure from '@/components/SmallDisclosure';
 import { TbFiles, TbPhoto } from 'react-icons/tb';
 import IconGrSync from '@/components/icons/IconGrSync';
