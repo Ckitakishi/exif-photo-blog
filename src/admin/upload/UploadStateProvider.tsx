@@ -13,7 +13,7 @@ import { UploadStateContext } from './UploadState';
 import { INITIAL_UPLOAD_STATE, UploadBlobArgs, UploadState } from '.';
 import { revalidateAdminAfterUploadAction } from '@/admin/actions';
 import { PATH_ADMIN_UPLOADS, pathForAdminUploadUrl } from '@/app/path';
-import { uploadTempPhotoFromClient } from '@/photo/storage';
+import { uploadTempPhotoFromClient } from '@/photo/storage/client';
 import { isAbortError } from '@/utility/abort';
 import useWakeLock from '@/utility/useWakeLock';
 

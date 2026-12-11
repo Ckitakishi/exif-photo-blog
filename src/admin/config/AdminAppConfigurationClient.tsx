@@ -12,7 +12,7 @@ import ChecklistRow from '@/components/ChecklistRow';
 import ChecklistGroup from '@/components/ChecklistGroup';
 import { AppConfiguration } from '@/app/config';
 import StatusIcon from '@/components/StatusIcon';
-import { labelForStorage } from '@/platforms/storage';
+import { labelForStorage } from '@/platforms/storage/client';
 import { testConnectionsAction } from '@/admin/actions';
 import ErrorNote from '@/components/ErrorNote';
 import SecretGenerator from '@/app/SecretGenerator';

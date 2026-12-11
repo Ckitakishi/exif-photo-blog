@@ -1,7 +1,7 @@
 'use client';
 
 import { Photo } from '@/photo';
-import { getOptimizedUrlsFromPhotoUrl } from '@/photo/storage';
+import { getOptimizedUrlsFromPhotoUrl } from '@/photo/storage/optimized';
 import useVisibility from '@/utility/useVisibility';
 import { useCallback, useRef, useState } from 'react';
 

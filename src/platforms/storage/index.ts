@@ -4,7 +4,6 @@ import {
   vercelBlobDelete,
   vercelBlobList,
   vercelBlobPut,
-  vercelBlobUploadFromClient,
 } from './vercel-blob';
 import {
   AWS_S3_BASE_URL,
@@ -22,7 +21,6 @@ import {
   HAS_CLOUDFLARE_R2_STORAGE,
   HAS_MINIO_STORAGE,
 } from '@/app/config';
-import { generateNanoid } from '@/utility/nanoid';
 import {
   CLOUDFLARE_R2_BASE_URL_PUBLIC,
   cloudflareR2Copy,
@@ -41,8 +39,16 @@ import {
   isUrlFromMinio,
   minioGetSignedUrl,
 } from './minio';
-import { PATH_API_PRESIGNED_URL } from '@/app/path';
 import { getFileNamePartsFromStorageUrl } from './url';
+import {
+  ClientUploadOptions,
+  generateFileNameWithId,
+  generateStorageId,
+  labelForStorage,
+  StorageType,
+  uploadFileFromClient,
+  uploadFromClientViaPresignedUrl,
+} from './client';
 
 export type StorageListItem = {
   url: string
@@ -53,31 +59,18 @@ export type StorageListItem = {
 
 export type StorageListResponse = StorageListItem[];
 
-export type StorageType =
-  'vercel-blob' |
-  'aws-s3' |
-  'cloudflare-r2' |
-  'minio';
-
-export type ClientUploadOptions = {
-  onProgress?: (loaded: number, total: number) => void
-  abortSignal?: AbortSignal
+export type {
+  StorageType,
+  ClientUploadOptions,
 };
 
-export const generateStorageId = () => generateNanoid(16);
-
-export const generateFileNameWithId = (prefix: string) =>
-  `${prefix}-${generateStorageId()}`;
-
-export { getFileNamePartsFromStorageUrl };
-
-export const labelForStorage = (type: StorageType): string => {
-  switch (type) {
-    case 'vercel-blob': return 'Vercel Blob';
-    case 'cloudflare-r2': return 'Cloudflare R2';
-    case 'aws-s3': return 'AWS S3';
-    case 'minio': return 'MinIO';
-  }
+export {
+  generateStorageId,
+  generateFileNameWithId,
+  getFileNamePartsFromStorageUrl,
+  labelForStorage,
+  uploadFromClientViaPresignedUrl,
+  uploadFileFromClient,
 };
 
 export const baseUrlForStorage = (type: StorageType) => {
@@ -99,79 +92,6 @@ export const storageTypeFromUrl = (url: string): StorageType => {
   } else {
     return 'vercel-blob';
   }
-};
-
-const putBlobWithProgress = (
-  url: string,
-  file: File | Blob,
-  {
-    onProgress,
-    abortSignal,
-  }: ClientUploadOptions = {},
-) =>
-  new Promise<void>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('PUT', url);
-    xhr.upload.onprogress = event => {
-      if (event.lengthComputable) {
-        onProgress?.(event.loaded, event.total);
-      }
-    };
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve();
-      } else {
-        reject(new Error(`Upload failed with status ${xhr.status}`));
-      }
-    };
-    xhr.onerror = () => reject(new Error('Upload failed'));
-    xhr.onabort = () =>
-      reject(new DOMException('The operation was aborted.', 'AbortError'));
-
-    if (abortSignal?.aborted) {
-      reject(new DOMException('The operation was aborted.', 'AbortError'));
-      return;
-    }
-    const onAbort = () => xhr.abort();
-    abortSignal?.addEventListener('abort', onAbort);
-    xhr.onloadend = () => abortSignal?.removeEventListener('abort', onAbort);
-    xhr.send(file);
-  });
-
-export const uploadFromClientViaPresignedUrl = async (
-  file: File | Blob,
-  fileName: string,
-  options?: ClientUploadOptions,
-) => {
-  const url = await fetch(
-    `${PATH_API_PRESIGNED_URL}/${fileName}`,
-    { signal: options?.abortSignal },
-  )
-    .then((response) => response.text());
-
-  await putBlobWithProgress(url, file, options);
-
-  return `${baseUrlForStorage(CURRENT_STORAGE)}/${fileName}`;
-};
-
-export const uploadFileFromClient = async (
-  file: File | Blob,
-  _fileName: string,
-  extension: string,
-  addRandomSuffix = true,
-  options?: ClientUploadOptions,
-) => {
-  const fileName = addRandomSuffix
-    ? `${_fileName}-${generateStorageId()}.${extension}`
-    : `${_fileName}.${extension}`;
-
-  return (
-    CURRENT_STORAGE === 'cloudflare-r2' ||
-    CURRENT_STORAGE === 'aws-s3' ||
-    CURRENT_STORAGE === 'minio'
-  )
-    ? uploadFromClientViaPresignedUrl(file, fileName, options)
-    : vercelBlobUploadFromClient(file, fileName, options);
 };
 
 export const putFile = (

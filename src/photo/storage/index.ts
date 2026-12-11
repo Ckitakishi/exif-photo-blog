@@ -7,41 +7,35 @@ import {
   getFileNamePartsFromStorageUrl,
   getSignedUrlForUrl,
   getStorageUrlsForPrefix,
-  uploadFileFromClient,
-  ClientUploadOptions,
 } from '@/platforms/storage';
 import { Photo } from '..';
 import { fetchBase64ImageFromUrl } from '@/utility/image';
 import {
-  getOptimizedFileName,
+  getOptimizedPhotoFileMeta,
   getOptimizedUrl,
+  getOptimizedUrlsFromPhotoUrl,
   OPTIMIZED_FILE_SIZES,
   OptimizedSuffix,
   PREFIX_PHOTO,
   resolveOptimizedPhotoUrlForSize,
 } from './optimized';
+import {
+  uploadPhotoFromClient,
+  uploadTempPhotoFromClient,
+} from './client';
 import { IS_PREVIEW } from '@/app/config';
 
-export { resolveOptimizedPhotoUrlForSize };
+export {
+  getOptimizedPhotoFileMeta,
+  getOptimizedUrlsFromPhotoUrl,
+  resolveOptimizedPhotoUrlForSize,
+  uploadPhotoFromClient,
+  uploadTempPhotoFromClient,
+};
 
 const PREFIX_UPLOAD = 'upload';
 
-const EXTENSION_DEFAULT = 'jpg';
-
 const OPTIMIZED_SUFFIX_DEFAULT: OptimizedSuffix = 'md';
-
-export const getOptimizedPhotoFileMeta = (fileNameBase: string) =>
-  OPTIMIZED_FILE_SIZES.map(({ suffix, ...rest }) => ({
-    withoutEnlargement: false,
-    ...rest,
-    fileName: getOptimizedFileName({ fileNameBase, suffix }),
-  }));
-
-export const getOptimizedUrlsFromPhotoUrl = (url: string) => {
-  const { urlBase, fileNameBase } = getFileNamePartsFromStorageUrl(url);
-  return getOptimizedPhotoFileMeta(fileNameBase).map(({ fileName }) =>
-    `${urlBase}/${fileName}`);
-};
 
 export const generateRandomFileNameForPhoto = () =>
   generateFileNameWithId(PREFIX_PHOTO);
@@ -51,20 +45,6 @@ export const getStorageUploadUrls = () =>
 
 export const getStoragePhotoUrls = () =>
   getStorageUrlsForPrefix(`${PREFIX_PHOTO}-`);
-
-export const uploadTempPhotoFromClient = (
-  file: File | Blob,
-  extension = EXTENSION_DEFAULT,
-  options?: ClientUploadOptions,
-) =>
-  uploadFileFromClient(file, PREFIX_UPLOAD, extension, true, options);
-
-export const uploadPhotoFromClient = (
-  file: File | Blob,
-  extension = EXTENSION_DEFAULT,
-  options?: ClientUploadOptions,
-) =>
-  uploadFileFromClient(file, PREFIX_PHOTO, extension, true, options);
 
 const getSuffixFromNextImageSize = (nextSize: NextImageSize) =>
   OPTIMIZED_FILE_SIZES.find(({ size }) => size === nextSize)?.suffix

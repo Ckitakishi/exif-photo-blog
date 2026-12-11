@@ -55,6 +55,19 @@ export const getOptimizedUrl =({
 }) =>
   `${urlBase}/${getOptimizedFileName({ fileNameBase, suffix })}`;
 
+export const getOptimizedPhotoFileMeta = (fileNameBase: string) =>
+  OPTIMIZED_FILE_SIZES.map(({ suffix, ...rest }) => ({
+    withoutEnlargement: false,
+    ...rest,
+    fileName: getOptimizedFileName({ fileNameBase, suffix }),
+  }));
+
+export const getOptimizedUrlsFromPhotoUrl = (url: string) => {
+  const { urlBase, fileNameBase } = getFileNamePartsFromStorageUrl(url);
+  return getOptimizedPhotoFileMeta(fileNameBase).map(({ fileName }) =>
+    `${urlBase}/${fileName}`);
+};
+
 export const resolveOptimizedPhotoUrlForSize = (
   url: string,
   maxWidth: number,
