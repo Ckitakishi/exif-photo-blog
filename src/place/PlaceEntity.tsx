@@ -4,7 +4,7 @@ import EntityLink, {
   EntityLinkExternalProps,
 } from '@/components/entity/EntityLink';
 import { getDimensionsFromSize } from '@/utility/size';
-import PlaceMap from './PlaceMap';
+import PlaceMap from './PlaceMapDynamic';
 import SharedHover from '@/components/shared-hover/SharedHover';
 import clsx from 'clsx/lite';
 
