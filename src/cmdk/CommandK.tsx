@@ -1,4 +1,4 @@
-import CommandKClient from './CommandKClient';
+import CommandKLoader from './CommandKLoader';
 import { getPhotosMetaCached } from '@/photo/cache';
 import { photoQuantityText } from '@/photo';
 import { getDataForCategoriesCached } from '@/category/cache';
@@ -18,7 +18,7 @@ export default async function CommandK() {
   const appText = await getAppText();
 
   return (
-    <CommandKClient
+    <CommandKLoader
       {...categories}
       isInEmptyState={!count}
       footer={photoQuantityText(count, appText, false)}
