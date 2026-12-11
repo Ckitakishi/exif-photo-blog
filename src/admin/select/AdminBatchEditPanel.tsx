@@ -1,6 +1,6 @@
 import { getUniqueTagsCached } from '@/photo/cache';
 import { getAlbumsWithMetaCached } from '@/album/cache';
-import AdminBatchEditPanelClient from './AdminBatchEditPanelClient';
+import AdminBatchEditPanelLoader from './AdminBatchEditPanelLoader';
 
 export default async function AdminBatchEditPanel({
   onBatchActionComplete,
@@ -10,7 +10,7 @@ export default async function AdminBatchEditPanel({
   const uniqueAlbums = await getAlbumsWithMetaCached().catch(() => []);
   const uniqueTags = await getUniqueTagsCached().catch(() => []);
   return (
-    <AdminBatchEditPanelClient {...{
+    <AdminBatchEditPanelLoader {...{
       uniqueAlbums,
       uniqueTags,
       onBatchActionComplete,

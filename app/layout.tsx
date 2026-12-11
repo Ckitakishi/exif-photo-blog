@@ -20,14 +20,15 @@ import { Metadata } from 'next/types';
 import Nav from '@/app/Nav';
 import Footer from '@/app/Footer';
 import CommandK from '@/cmdk/CommandK';
-import ShareModals from '@/share/ShareModals';
-import AdminUploadPanel from '@/admin/upload/AdminUploadPanel';
+import ShareModals from '@/share/ShareModalsLoader';
+import AdminUploadPanel from '@/admin/upload/AdminUploadPanelLoader';
 import { revalidatePath } from 'next/cache';
-import RecipeModal from '@/recipe/RecipeModal';
+import RecipeModal from '@/recipe/RecipeModalLoader';
 import ThemeColors from '@/app/ThemeColors';
 import { PATH_FEED_JSON, PATH_RSS_XML } from '@/app/path';
 import AdminBatchEditPanel from '@/admin/select/AdminBatchEditPanel';
-import AdminEditTitlesPanel from '@/admin/edit-titles/AdminEditTitlesPanel';
+import AdminEditTitlesPanel
+  from '@/admin/edit-titles/AdminEditTitlesPanelLoader';
 import Script from 'next/script';
 import { LAYOUT_CLASS_SHELL_X } from '@/app/layout-metrics';
 
