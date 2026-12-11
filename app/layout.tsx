@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { clsx } from 'clsx/lite';
+import { IBM_Plex_Mono, Instrument_Serif } from 'next/font/google';
 import {
   BASE_URL,
   PRESERVE_ORIGINAL_UPLOADS,
@@ -31,6 +32,21 @@ import Script from 'next/script';
 import { LAYOUT_CLASS_SHELL_X } from '@/app/layout-metrics';
 
 import '../tailwind.css';
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
+  display: 'swap',
+  variable: '--font-ibm-plex-mono',
+});
+
+const instrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  display: 'swap',
+  variable: '--font-instrument-serif',
+});
 
 export const metadata: Metadata = {
   title: META_TITLE,
@@ -90,12 +106,10 @@ export default function RootLayout({
   return (
     <html
       lang={HTML_LANG}
+      className={clsx(ibmPlexMono.variable, instrumentSerif.variable)}
       // Suppress hydration errors due to next-themes behavior
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-      </head>
       <body className={clsx(
         // Center on large screens
         '3xl:flex flex-col items-center',
