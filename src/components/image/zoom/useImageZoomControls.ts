@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import Viewer from 'viewerjs';
+import type Viewer from 'viewerjs';
 import ZoomControls from './ZoomControls';
 import { anchorViewerZoom, isPointerGestureActive } from '.';
 
@@ -46,64 +46,69 @@ export default function useImageZoomControls({
   }, []);
 
   useEffect(() => {
-    if (isEnabled) {
-      const imageRef = (
-        selectImageElement?.(refImageContainer.current) ?? 
-        refImageContainer.current
-      );
-      if (imageRef) {
-        viewerRef.current = new Viewer(imageRef, {
-          navbar: false,
-          title: false,
-          // This UI has no rotate control, and rotation makes viewer.js turn
-          // the photo during a two-finger pinch
-          rotatable: false,
-          // viewer.js applies its 300ms transition again on every zoom and
-          // every move, and it sends one of each per pointer frame. The photo
-          // then arrives 300ms after the pointer. Drop the ease while a
-          // gesture drives the viewer, and keep it everywhere else.
-          transition: {
-            move: false,
-            get zoom() {
-              return !isPointerGestureActive(viewerRef.current);
-            },
+    if (!isEnabled) { return; }
+    const imageRef = (
+      selectImageElement?.(refImageContainer.current) ?? 
+      refImageContainer.current
+    );
+    if (!imageRef) { return; }
+
+    let isCancelled = false;
+    import('viewerjs').then(({ default: ViewerConstructor }) => {
+      if (isCancelled) { return; }
+      viewerRef.current = new ViewerConstructor(imageRef, {
+        navbar: false,
+        title: false,
+        // This UI has no rotate control, and rotation makes viewer.js turn
+        // the photo during a two-finger pinch
+        rotatable: false,
+        // viewer.js applies its 300ms transition again on every zoom and
+        // every move, and it sends one of each per pointer frame. The photo
+        // then arrives 300ms after the pointer. Drop the ease while a
+        // gesture drives the viewer, and keep it everywhere else.
+        transition: {
+          move: false,
+          get zoom() {
+            return !isPointerGestureActive(viewerRef.current);
           },
-          toolbar: {
-            zoomIn: 1,
-            reset: 2,
-            zoomOut: 3,
-          },
-          ready: ({ target }) => {
-            refViewerContainer.current =
-              (target as any).viewer.viewer as HTMLDivElement;
-          },
-          url: (image: HTMLImageElement) => {
-            // Addresses Safari bug where images don't load
-            image.loading = 'eager';
-            return image.src;
-          },
-          show: () => {
-            setShouldRespondToKeyboardCommands?.(false);
-            setColorLight('#000');
-          },
-          hide: () => {
-            // Optimizes Safari status bar animation
-            setTimeout(() => setColorLight(undefined), 300);
-          },
-          hidden: () => {
-            setShouldRespondToKeyboardCommands?.(true);
-          },
-          zoom: ({ detail: { ratio } }) => {
-            setZoomLevel(ratio);
-          },
-        });
-        anchorViewerZoom(viewerRef.current);
-        return () => {
-          viewerRef.current?.destroy();
-          viewerRef.current = null;
-        };
-      }
-    }
+        },
+        toolbar: {
+          zoomIn: 1,
+          reset: 2,
+          zoomOut: 3,
+        },
+        ready: ({ target }) => {
+          refViewerContainer.current =
+            (target as any).viewer.viewer as HTMLDivElement;
+        },
+        url: (image: HTMLImageElement) => {
+          // Addresses Safari bug where images don't load
+          image.loading = 'eager';
+          return image.src;
+        },
+        show: () => {
+          setShouldRespondToKeyboardCommands?.(false);
+          setColorLight('#000');
+        },
+        hide: () => {
+          // Optimizes Safari status bar animation
+          setTimeout(() => setColorLight(undefined), 300);
+        },
+        hidden: () => {
+          setShouldRespondToKeyboardCommands?.(true);
+        },
+        zoom: ({ detail: { ratio } }) => {
+          setZoomLevel(ratio);
+        },
+      });
+      anchorViewerZoom(viewerRef.current);
+    });
+
+    return () => {
+      isCancelled = true;
+      viewerRef.current?.destroy();
+      viewerRef.current = null;
+    };
   }, [
     isEnabled,
     refImageContainer,
